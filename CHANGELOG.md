@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Security
+
+- `execute_method` now honours the field ACL. Before, a read-only method
+  (`read`, `search_read`, `get_*`) ran without it, so a denied field could be
+  read through a raw call. When a rule covers the model, `read` and
+  `search_read` results are redacted like `search_records` and `read_record`
+  (with `redacted_fields`); `search`, `search_count`, `fields_get`,
+  `name_get`, `name_search` and `context_get` pass as before; any other
+  read-only method is refused before it reaches Odoo, and so is a result shape
+  that cannot be redacted. Models without a rule are unchanged.
+
 ## [1.4.2] - 2026-10-22
 
 ### Added

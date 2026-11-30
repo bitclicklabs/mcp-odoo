@@ -40,6 +40,7 @@ from .tool_helpers import (
     validate_method_name,
     validate_model_name,
 )
+from .field_policy import get_field_policy
 from .write_policy import chatter_direct_enabled, side_effect_method_allowed, writes_enabled
 from .rate_limit import check_rate
 from .server_core import (
@@ -65,6 +66,41 @@ _FROM_PATH_SUFFIX = "_from_path"
 # Odoo serializes XML-RPC responses with allow_none=False, so a method that
 # returns None executes (and commits) server-side, then faults with this text.
 _NONE_MARSHAL_FAULT_MARKER = "cannot marshal None unless allow_none is enabled"
+
+# Field ACL on execute_method (the read tools' choke point must not be bypassed
+# through a raw read). When a field rule covers the model, read-only methods
+# that return records are redacted like search_records/read_record; read-only
+# methods that return ids, counts, metadata or display names pass, as they do
+# in the read tools; any other read-only method (get_*, _get_*) returns shapes
+# the policy cannot redact reliably, so it is refused (fail closed).
+_FIELD_ACL_REDACTED_READS = frozenset({"read", "search_read"})
+_FIELD_ACL_PASSTHROUGH_READS = frozenset(
+    {"search", "search_count", "fields_get", "name_get", "name_search", "context_get"}
+)
+
+
+def _field_acl_refusal(model: str, method: str) -> Dict[str, Any]:
+    return {
+        "success": False,
+        "error": (
+            f"Field policy covers {model}: execute_method cannot run "
+            f"'{method}' because its result cannot be redacted. Use "
+            "search_records or read_record instead."
+        ),
+    }
+
+
+def _redact_execute_result(
+    instance_name: str, model: str, method: str, result: Any
+) -> Dict[str, Any]:
+    """Redact a read/search_read result, refusing any shape it cannot redact."""
+    if not isinstance(result, list) or not all(isinstance(r, dict) for r in result):
+        return _field_acl_refusal(model, method)
+    records, redacted = get_field_policy().redact_records(instance_name, model, result)
+    report: Dict[str, Any] = {"success": True, "result": records}
+    if redacted:
+        report["redacted_fields"] = redacted
+    return report
 
 
 def _read_attachment_source_file(path: Path, cap: int) -> bytes:
@@ -895,6 +931,14 @@ def execute_method(
         refusal = check_rate(instance_name, "execute_method")
         if refusal is not None:
             return refusal
+        redact_result = False
+        if safety["safety"] == "read_only" and get_field_policy().applies(
+            instance_name, model
+        ):
+            if method in _FIELD_ACL_REDACTED_READS:
+                redact_result = True
+            elif method not in _FIELD_ACL_PASSTHROUGH_READS:
+                return _field_acl_refusal(model, method)
         try:
             result = odoo.execute_method(model, method, *args, **kwargs)
         except xmlrpc.client.Fault as fault:
@@ -912,6 +956,8 @@ def execute_method(
                     "payload is available. Verify state with a read if needed."
                 ),
             }
+        if redact_result:
+            return _redact_execute_result(instance_name, model, method, result)
         return {"success": True, "result": result}
     except Exception as e:
         return {"success": False, "error": str(e)}

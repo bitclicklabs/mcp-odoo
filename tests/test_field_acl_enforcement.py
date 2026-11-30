@@ -163,3 +163,53 @@ def test_health_check_reports_field_acl(deny_credit_limit):
     health = server.health_check()
     assert health["runtime"]["field_acl"]["active"] is True
     assert health["runtime"]["field_acl"]["instances_with_rules"] == 1
+
+
+class ExecuteClient(PolicyClient):
+    """Records every raw execute_method call and answers like Odoo would."""
+
+    def __init__(self, answer):
+        self.answer = answer
+        self.calls = []
+
+    def execute_method(self, model, method, *args, **kwargs):
+        self.calls.append((model, method))
+        return self.answer
+
+
+@pytest.mark.parametrize("method", ["search_read", "read"])
+def test_execute_method_read_redacts_denied_field(deny_credit_limit, method):
+    client = ExecuteClient(
+        [{"id": 1, "name": "Azure", "credit_limit": 5000, "email": "a@x.io"}]
+    )
+    out = server.execute_method(FakeCtx(client), "res.partner", method, args=[[]])
+    assert out["success"] is True
+    assert out["result"] == [{"id": 1, "name": "Azure", "email": "a@x.io"}]
+    assert out["redacted_fields"] == ["credit_limit"]
+
+
+def test_execute_method_unredactable_read_is_refused(deny_credit_limit):
+    client = ExecuteClient({"credit_limit": 5000})
+    out = server.execute_method(FakeCtx(client), "res.partner", "get_credit_info")
+    assert out["success"] is False
+    assert "Field policy covers res.partner" in out["error"]
+    assert client.calls == []
+
+
+def test_execute_method_odd_read_shape_fails_closed(deny_credit_limit):
+    client = ExecuteClient({"records": [{"id": 1, "credit_limit": 5000}]})
+    out = server.execute_method(FakeCtx(client), "res.partner", "search_read")
+    assert out["success"] is False
+    assert "credit_limit" not in json.dumps(out)
+
+
+def test_execute_method_ids_and_counts_pass(deny_credit_limit):
+    client = ExecuteClient(7)
+    out = server.execute_method(FakeCtx(client), "res.partner", "search_count", args=[[]])
+    assert out == {"success": True, "result": 7}
+
+
+def test_execute_method_other_model_untouched(deny_credit_limit):
+    client = ExecuteClient([{"id": 3, "credit_limit": 1}])
+    out = server.execute_method(FakeCtx(client), "sale.order", "search_read")
+    assert out == {"success": True, "result": [{"id": 3, "credit_limit": 1}]}
