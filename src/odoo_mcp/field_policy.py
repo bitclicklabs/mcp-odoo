@@ -63,6 +63,10 @@ class FieldPolicy:
     def instances(self) -> List[str]:
         return sorted(self._by_instance)
 
+    def applies(self, instance: str, model: str) -> bool:
+        """True when a rule (``*`` or model-specific) covers this (instance, model)."""
+        return self._effective(instance, model) is not None
+
     def _effective(
         self, instance: str, model: str
     ) -> Optional[Tuple[Optional[FrozenSet[str]], FrozenSet[str]]]:
