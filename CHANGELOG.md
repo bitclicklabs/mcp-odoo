@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-11-30
+
 ### Security
 
 - `execute_method` now honours the field ACL. Before, a read-only method
