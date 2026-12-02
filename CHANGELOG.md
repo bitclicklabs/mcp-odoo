@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-02
+
+### Fixed
+
+- Multi-company users got records of all their companies mixed. A call that
+  sends no company context sees every company in `res.users.company_ids`
+  (Odoo 17+); the company picked in the web client is only a browser cookie.
+  New per-instance `company_scope` (or `ODOO_COMPANY_SCOPE`): `"default"`
+  pins `context.allowed_company_ids` to the user's default company
+  (`res.users.company_id`, read once per client) on every call, through the
+  same choke point as `lang`. A caller-supplied `allowed_company_ids` wins. A
+  user without a default company fails closed. The default stays `"all"`
+  (Odoo's behaviour), so nothing changes unless you opt in.
+
 ## [1.4.3] - 2026-11-30
 
 ### Security

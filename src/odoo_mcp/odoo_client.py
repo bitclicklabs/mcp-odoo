@@ -65,6 +65,9 @@ class OdooJson2Error(ValueError):
         self.response_body = response_body
 
 
+COMPANY_SCOPES = frozenset({"all", "default"})
+
+
 class OdooClient:
     """Client for interacting with Odoo via XML-RPC or JSON-2."""
 
@@ -80,6 +83,7 @@ class OdooClient:
         api_key: str | None = None,
         json2_database_header: bool = True,
         lang: str | None = None,
+        company_scope: str | None = None,
     ) -> None:
         """
         Initialize the Odoo client with connection parameters
@@ -96,6 +100,13 @@ class OdooClient:
             json2_database_header: Whether JSON-2 calls should send X-Odoo-Database
             lang: Default Odoo locale to inject into context.lang
                 (caller-supplied context.lang always wins).
+            company_scope: ``"default"`` limits every call to the user's
+                default company (``res.users.company_id``) through
+                ``context.allowed_company_ids``. Without it, a call that sends
+                no company context sees every company the user is allowed in
+                (Odoo 17+), mixing their records. ``None``/``"all"`` keeps
+                Odoo's behaviour. A caller-supplied ``allowed_company_ids``
+                always wins.
         """
         # Ensure URL has a protocol
         if not re.match(r"^https?://", url):
@@ -113,6 +124,13 @@ class OdooClient:
         self.api_key = api_key or (password if self.transport == "json2" else None)
         self.json2_database_header = json2_database_header
         self.lang = (lang or "").strip() or None
+        scope = (company_scope or "all").strip().lower()
+        if scope not in COMPANY_SCOPES:
+            raise ValueError(
+                f"company_scope must be one of {sorted(COMPANY_SCOPES)}, got {company_scope!r}"
+            )
+        self.company_scope = scope
+        self._default_company_ids: list[int] | None = None
 
         # Set timeout and SSL verification
         self.timeout = timeout
@@ -214,6 +232,40 @@ class OdooClient:
             merged["context"] = context
         return merged
 
+    def default_company_ids(self) -> list[int]:
+        """The user's default company, read once per client (company_scope="default")."""
+        if getattr(self, "_default_company_ids", None) is None:
+            context = self._execute_once("res.users", "context_get", (), {})
+            uid = context.get("uid") if isinstance(context, dict) else None
+            uid = uid or self.uid
+            if not uid:
+                raise ValueError(
+                    "company_scope=default: cannot tell the Odoo user (no uid)"
+                )
+            rows = self._execute_once(
+                "res.users", "read", ([uid],), {"fields": ["company_id"]}
+            )
+            company = rows[0].get("company_id") if rows else None
+            company_id = company[0] if isinstance(company, (list, tuple)) else company
+            if not isinstance(company_id, int) or isinstance(company_id, bool):
+                raise ValueError(
+                    "company_scope=default: the Odoo user has no default company"
+                )
+            self._default_company_ids = [company_id]
+        return list(self._default_company_ids)
+
+    def _apply_company_context(self, kwargs: dict[str, Any]) -> dict[str, Any]:
+        """Pin ``allowed_company_ids`` to the default company unless the caller set it."""
+        if getattr(self, "company_scope", "all") != "default":
+            return kwargs
+        merged = dict(kwargs)
+        existing_context = merged.get("context")
+        context = dict(existing_context) if isinstance(existing_context, dict) else {}
+        if "allowed_company_ids" not in context:
+            context["allowed_company_ids"] = self.default_company_ids()
+            merged["context"] = context
+        return merged
+
     def _execute(self, model: str, method: str, *args: Any, **kwargs: Any) -> Any:
         """Execute a method on an Odoo model.
 
@@ -221,7 +273,7 @@ class OdooClient:
         exponential backoff (ODOO_MCP_RETRY_ATTEMPTS / ODOO_MCP_RETRY_BACKOFF).
         Anything that may mutate data is never retried.
         """
-        kwargs = self._apply_lang_context(kwargs)
+        kwargs = self._apply_company_context(self._apply_lang_context(kwargs))
         extra_attempts = _retry_attempts() if method in READ_ONLY_METHODS else 0
         last_error: Exception | None = None
         for attempt in range(1 + extra_attempts):
@@ -930,6 +982,9 @@ def build_odoo_client(entry: dict[str, Any], *, name: str = "default") -> OdooCl
         else parse_bool(str(json2_header_raw))
     )
     lang = entry.get("lang") or os.environ.get("ODOO_LOCALE") or None
+    company_scope = (
+        entry.get("company_scope") or os.environ.get("ODOO_COMPANY_SCOPE") or None
+    )
 
     # Print detailed configuration (never credentials)
     print(f"Odoo client configuration [instance: {name}]:", file=sys.stderr)
@@ -942,6 +997,8 @@ def build_odoo_client(entry: dict[str, Any], *, name: str = "default") -> OdooCl
     print(f"  JSON-2 database header: {json2_database_header}", file=sys.stderr)
     if lang:
         print(f"  Default locale: {lang}", file=sys.stderr)
+    if company_scope:
+        print(f"  Company scope: {company_scope}", file=sys.stderr)
 
     return OdooClient(
         url=entry["url"],
@@ -954,6 +1011,7 @@ def build_odoo_client(entry: dict[str, Any], *, name: str = "default") -> OdooCl
         api_key=api_key,
         json2_database_header=json2_database_header,
         lang=lang,
+        company_scope=company_scope,
     )
 
 
