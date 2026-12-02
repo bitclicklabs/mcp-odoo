@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-02
+
+### Added
+
+- Per-request company: a client sends `_meta["odoo-mcp/company_ids"]` (res.company ids,
+  the first one active) on `tools/call`, and every Odoo call of that request runs with
+  `context.allowed_company_ids` set to it, ahead of `company_scope`. A caller-supplied
+  `allowed_company_ids` still wins, Odoo refuses a company the user is not in, and a bad
+  value fails the call. The choice lives in a ContextVar, set on every client resolve, so a
+  request without the key never inherits another's. Lets one worker serve conversations on
+  different companies without a restart, and keeps the choice out of the model's arguments.
+- A validated write remembers the companies it was validated with (server side only: the
+  approval payload and token are unchanged) and `execute_approved_write` applies them, so it
+  lands in the same company whatever the executing request names.
+
+### Fixed
+
+- mypy: the cached default company of `company_scope="default"`.
+
 ## [1.5.1] - 2026-12-02
 
 ### Fixed

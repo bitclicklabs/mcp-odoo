@@ -15,6 +15,7 @@ import time
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from collections.abc import Mapping
 from typing import Any, AsyncIterator, Callable, Dict, List, Optional, cast
 
 from mcp.server.auth.middleware.auth_context import get_access_token
@@ -23,7 +24,12 @@ from mcp.server.mcpserver import Context, MCPServer
 from mcp.types import Annotations, ToolAnnotations
 from pydantic import BaseModel, Field
 
-from .odoo_client import OdooClient
+from .odoo_client import (
+    COMPANY_META_KEY,
+    OdooClient,
+    parse_company_ids,
+    set_company_override,
+)
 from .schema_cache import _build_schema_cache
 from .agent_tools import select_smart_fields
 from .tool_helpers import (
@@ -194,8 +200,21 @@ def _app_context(ctx: Context) -> AppContext:
     return cast(AppContext, ctx.request_context.lifespan_context)
 
 
+def _apply_request_company(ctx: Context) -> None:
+    """Pin the request's companies (``_meta["odoo-mcp/company_ids"]``) for its Odoo calls.
+
+    Set on every resolve, so a request without the key never inherits another's choice."""
+    try:
+        meta = ctx.request_context.meta
+    except (AttributeError, LookupError, RuntimeError, ValueError):
+        meta = None
+    raw = meta.get(COMPANY_META_KEY) if isinstance(meta, Mapping) else None
+    set_company_override(parse_company_ids(raw) if raw is not None else None)
+
+
 def _resolve_odoo(ctx: Context, instance: Optional[str]) -> tuple[str, OdooClient]:
     """Resolve the Odoo client for a tool call, honoring the optional instance name."""
+    _apply_request_company(ctx)
     app_context = _app_context(ctx)
     if not instance:
         name = getattr(app_context, "_default_instance_name", None)
@@ -338,6 +357,7 @@ def register_write_approval(
     report: Dict[str, Any],
     resolved_binary_values: Optional[Dict[str, str]] = None,
     principal: Optional[Dict[str, Optional[str]]] = None,
+    company_ids: Optional[List[int]] = None,
 ) -> bool:
     """Persist validated write approvals inside the current server lifespan.
 
@@ -368,6 +388,10 @@ def register_write_approval(
     }
     if resolved_binary_values:
         record["resolved_binary_values"] = dict(resolved_binary_values)
+    if company_ids:
+        # The companies the write was validated with: execute_approved_write applies them, so
+        # it lands in the same company even if the executing call names another (or none).
+        record["company_ids"] = list(company_ids)
     app_context.write_approvals[token] = record
     approval["validated_at"] = now
     approval["expires_at"] = now + WRITE_APPROVAL_TTL_SECONDS

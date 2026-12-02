@@ -5,6 +5,7 @@ XML-RPC remains the default transport for existing deployments. Odoo 19+ can use
 the External JSON-2 API by setting ``ODOO_TRANSPORT=json2`` and an API key.
 """
 
+import contextvars
 import http.client
 import json
 import os
@@ -66,6 +67,46 @@ class OdooJson2Error(ValueError):
 
 
 COMPANY_SCOPES = frozenset({"all", "default"})
+
+# Per-call company choice: an MCP client sends ``_meta["odoo-mcp/company_ids"]`` (a list of
+# res.company ids, the first one active) on a tools/call, and every Odoo call of that request
+# runs with ``context.allowed_company_ids`` set to it. Odoo itself refuses a company the user
+# is not allowed in. The value lives in a ContextVar, so concurrent requests never share it.
+COMPANY_META_KEY = "odoo-mcp/company_ids"
+MAX_COMPANY_IDS = 50
+_company_override: contextvars.ContextVar[tuple[int, ...] | None] = (
+    contextvars.ContextVar("odoo_mcp_company_override", default=None)
+)
+
+
+def parse_company_ids(value: Any) -> list[int]:
+    """Validate a company id list from a request: positive ints, 1 to MAX_COMPANY_IDS."""
+    if not isinstance(value, (list, tuple)) or not value:
+        raise ValueError(f"{COMPANY_META_KEY} must be a non-empty list of company ids")
+    ids: list[int] = []
+    for item in value:
+        if isinstance(item, bool) or not isinstance(item, int) or item <= 0:
+            raise ValueError(
+                f"{COMPANY_META_KEY} must hold positive integers, got {item!r}"
+            )
+        if item not in ids:
+            ids.append(item)
+    if len(ids) > MAX_COMPANY_IDS:
+        raise ValueError(
+            f"{COMPANY_META_KEY} accepts at most {MAX_COMPANY_IDS} companies"
+        )
+    return ids
+
+
+def set_company_override(ids: list[int] | None) -> None:
+    """Pin the companies of the current request (None: back to the instance's scope)."""
+    _company_override.set(tuple(ids) if ids else None)
+
+
+def company_override() -> list[int] | None:
+    """The companies pinned for the current request, if any."""
+    ids = _company_override.get()
+    return list(ids) if ids else None
 
 
 class OdooClient:
@@ -234,7 +275,8 @@ class OdooClient:
 
     def default_company_ids(self) -> list[int]:
         """The user's default company, read once per client (company_scope="default")."""
-        if getattr(self, "_default_company_ids", None) is None:
+        cached: list[int] | None = getattr(self, "_default_company_ids", None)
+        if cached is None:
             context = self._execute_once("res.users", "context_get", (), {})
             uid = context.get("uid") if isinstance(context, dict) else None
             uid = uid or self.uid
@@ -251,19 +293,36 @@ class OdooClient:
                 raise ValueError(
                     "company_scope=default: the Odoo user has no default company"
                 )
-            self._default_company_ids = [company_id]
-        return list(self._default_company_ids)
+            cached = self._default_company_ids = [company_id]
+        return list(cached)
+
+    def effective_company_ids(self) -> list[int] | None:
+        """The companies a call without its own company context runs with.
+
+        The request's choice (``_meta["odoo-mcp/company_ids"]``) first; else the user's default
+        company with ``company_scope="default"``; else None (Odoo: every allowed company)."""
+        override = company_override()
+        if override:
+            return override
+        if getattr(self, "company_scope", "all") == "default":
+            return self.default_company_ids()
+        return None
 
     def _apply_company_context(self, kwargs: dict[str, Any]) -> dict[str, Any]:
-        """Pin ``allowed_company_ids`` to the default company unless the caller set it."""
-        if getattr(self, "company_scope", "all") != "default":
+        """Pin ``allowed_company_ids`` (effective_company_ids) unless the caller set it."""
+        existing_context = kwargs.get("context")
+        if (
+            isinstance(existing_context, dict)
+            and "allowed_company_ids" in existing_context
+        ):
+            return kwargs
+        ids = self.effective_company_ids()
+        if not ids:
             return kwargs
         merged = dict(kwargs)
-        existing_context = merged.get("context")
         context = dict(existing_context) if isinstance(existing_context, dict) else {}
-        if "allowed_company_ids" not in context:
-            context["allowed_company_ids"] = self.default_company_ids()
-            merged["context"] = context
+        context["allowed_company_ids"] = ids
+        merged["context"] = context
         return merged
 
     def _execute(self, model: str, method: str, *args: Any, **kwargs: Any) -> Any:

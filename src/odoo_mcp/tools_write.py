@@ -322,9 +322,12 @@ def validate_write(
             }
 
         metadata_source = "input" if fields_metadata is not None else "none"
+        company_ids: Optional[List[int]] = None
         if fields_metadata is None and use_live_metadata:
             metadata_source = "server"
             _, odoo = _resolve_odoo(ctx, instance)
+            effective = getattr(odoo, "effective_company_ids", None)
+            company_ids = effective() if callable(effective) else None
             fields_metadata = odoo.get_model_fields(model)
             if "error" in fields_metadata:
                 return {
@@ -367,6 +370,7 @@ def validate_write(
                 report,
                 resolved_binary_values=resolved_binary_values or None,
                 principal=principal,
+                company_ids=company_ids,
             )
             report["approval_status"] = {
                 "stored": stored,
@@ -547,6 +551,9 @@ def _execute_approved_write_gated(
         values_list = approval.get("values_list")
         record_ids = [int(record_id) for record_id in approval.get("record_ids") or []]
         context = dict(approval.get("context") or {})
+        validated_companies = validation_record.get("company_ids")
+        if validated_companies and "allowed_company_ids" not in context:
+            context["allowed_company_ids"] = list(validated_companies)
         kwargs: Dict[str, Any] = {"context": context} if context else {}
         if operation == "create" and values_list is not None:
             args: List[Any] = [list(values_list)]
