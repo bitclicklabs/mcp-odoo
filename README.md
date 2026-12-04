@@ -7,9 +7,9 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/odoo-mcp/"><img alt="PyPI" src="https://img.shields.io/pypi/v/odoo-mcp.svg"></a>
-  <a href="https://pypi.org/project/odoo-mcp/"><img alt="Python" src="https://img.shields.io/pypi/pyversions/odoo-mcp.svg"></a>
-  <a href="https://pypi.org/project/odoo-mcp/"><img alt="Downloads" src="https://img.shields.io/pypi/dm/odoo-mcp.svg"></a>
+  <a href="https://pypi.org/project/bitclick-odoo-mcp/"><img alt="PyPI" src="https://img.shields.io/pypi/v/bitclick-odoo-mcp.svg"></a>
+  <a href="https://pypi.org/project/bitclick-odoo-mcp/"><img alt="Python" src="https://img.shields.io/pypi/pyversions/bitclick-odoo-mcp.svg"></a>
+  <a href="https://pypi.org/project/bitclick-odoo-mcp/"><img alt="Downloads" src="https://img.shields.io/pypi/dm/bitclick-odoo-mcp.svg"></a>
   <a href="./LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-black.svg"></a>
 </p>
 
@@ -84,10 +84,10 @@ Two paths to a working server: set it up yourself, or paste one prompt and let y
 The fastest path is the interactive wizard via `uvx`, which fetches the package on demand:
 
 ```bash
-uvx odoo-mcp --setup
+uvx bitclick-odoo-mcp --setup
 ```
 
-The wizard asks for your Odoo URL, database, and credentials, tests the connection live, writes the config file, and prints ready-to-paste snippets for Claude Code, Cursor, and Claude Desktop. Prefer a quick smoke check instead? `uvx odoo-mcp --health`.
+The wizard asks for your Odoo URL, database, and credentials, tests the connection live, writes the config file, and prints ready-to-paste snippets for Claude Code, Cursor, and Claude Desktop. Prefer a quick smoke check instead? `uvx bitclick-odoo-mcp --health`.
 
 Using Claude Desktop on macOS? It reads MCP configuration from:
 
@@ -120,8 +120,8 @@ More client configs (Windsurf, VS Code, Zed, Continue.dev, Streamable HTTP) are 
 Other ways to install:
 
 ```bash
-pip install odoo-mcp
-# or: pipx install odoo-mcp
+pip install bitclick-odoo-mcp
+# or: pipx install bitclick-odoo-mcp
 ```
 
 Prefer a container? See [Docker](#docker). For local development, clone this repository and run:
@@ -142,10 +142,10 @@ Install the odoo-mcp MCP server in this environment:
    Treat them as secrets: never echo, print, or log these values.
 2. Register the server as a stdio MCP server:
    - Claude Code: claude mcp add odoo --env ODOO_URL=<url> --env ODOO_DB=<db>
-     --env ODOO_USERNAME=<user> --env ODOO_PASSWORD=<secret> -- uvx odoo-mcp
+     --env ODOO_USERNAME=<user> --env ODOO_PASSWORD=<secret> -- uvx bitclick-odoo-mcp
    - Any other client: write the equivalent config with "command": "uvx",
-     "args": ["odoo-mcp"], and the same four env vars.
-3. Verify the install: run `uvx odoo-mcp --health`, then call the health_check
+     "args": ["bitclick-odoo-mcp"], and the same four env vars.
+3. Verify the install: run `uvx bitclick-odoo-mcp --health`, then call the health_check
    MCP tool and confirm the Odoo connection is reachable.
 4. Leave writes disabled (do not set ODOO_MCP_ENABLE_WRITES) unless I
    explicitly ask you to enable them.
@@ -157,7 +157,7 @@ Already know your client? One-liners and config snippets:
 
 ```bash
 claude mcp add odoo --env ODOO_URL=https://mycompany.odoo.com --env ODOO_DB=mycompany \
-  --env ODOO_USERNAME=agent@mycompany.com --env ODOO_PASSWORD=your-api-key -- uvx odoo-mcp
+  --env ODOO_USERNAME=agent@mycompany.com --env ODOO_PASSWORD=your-api-key -- uvx bitclick-odoo-mcp
 ```
 
 - Claude Code `.mcp.json` and Codex CLI `config.toml`: [`examples/README.md`](./examples/README.md)

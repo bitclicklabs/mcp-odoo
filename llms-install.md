@@ -54,7 +54,7 @@ claude mcp add odoo \
   --env ODOO_DB=mycompany \
   --env ODOO_USERNAME=agent@mycompany.com \
   --env ODOO_PASSWORD=the-users-api-key \
-  -- uvx odoo-mcp
+  -- uvx bitclick-odoo-mcp
 ```
 
 Or write `.mcp.json` in the project root:
@@ -64,7 +64,7 @@ Or write `.mcp.json` in the project root:
   "mcpServers": {
     "odoo": {
       "command": "uvx",
-      "args": ["odoo-mcp"],
+      "args": ["bitclick-odoo-mcp"],
       "env": {
         "ODOO_URL": "https://mycompany.odoo.com",
         "ODOO_DB": "mycompany",
@@ -85,7 +85,7 @@ Add to Cline's MCP settings (`cline_mcp_settings.json`):
   "mcpServers": {
     "odoo": {
       "command": "uvx",
-      "args": ["odoo-mcp"],
+      "args": ["bitclick-odoo-mcp"],
       "env": {
         "ODOO_URL": "https://mycompany.odoo.com",
         "ODOO_DB": "mycompany",
@@ -110,7 +110,7 @@ Add to `~/.codex/config.toml`:
 ```toml
 [mcp_servers.odoo]
 command = "uvx"
-args = ["odoo-mcp"]
+args = ["bitclick-odoo-mcp"]
 
 [mcp_servers.odoo.env]
 ODOO_URL = "https://mycompany.odoo.com"
@@ -129,15 +129,15 @@ fails.
 
 ### Any other stdio MCP client
 
-Use `command: "uvx"`, `args: ["odoo-mcp"]`, and the four `ODOO_*` env vars.
-If `uvx` is unavailable: `pip install odoo-mcp`, then `command: "odoo-mcp"`
+Use `command: "uvx"`, `args: ["bitclick-odoo-mcp"]`, and the four `ODOO_*` env vars.
+If `uvx` is unavailable: `pip install bitclick-odoo-mcp`, then `command: "odoo-mcp"`
 or `python -m odoo_mcp`.
 
 ## Verification
 
 Run these in order; stop and troubleshoot on the first failure:
 
-1. `uvx odoo-mcp --health` — must exit 0 and print a JSON posture line.
+1. `uvx bitclick-odoo-mcp --health` — must exit 0 and print a JSON posture line.
 2. Call the `health_check` MCP tool through the client — confirm the Odoo
    connection is reachable and note the reported tool count.
 3. Call the `get_odoo_profile` MCP tool — confirm it returns the server

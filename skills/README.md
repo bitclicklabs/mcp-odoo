@@ -26,7 +26,7 @@ cp -r skills/odoo-* ~/.claude/skills/
 ```
 
 Then make sure the odoo-mcp server itself is connected
-(`uvx odoo-mcp --setup` prints the snippet). Invoke naturally ("check data
+(`uvx bitclick-odoo-mcp --setup` prints the snippet). Invoke naturally ("check data
 quality before our migration") or explicitly (`/odoo-data-quality-gate`).
 
 ## Design rules these skills follow

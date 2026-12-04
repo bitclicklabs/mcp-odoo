@@ -22,7 +22,7 @@ Start the HTTP transport when your client needs it:
 odoo-mcp --transport streamable-http --host 127.0.0.1 --port 8000 --path /mcp
 ```
 
-stdio needs no flags — clients launch `uvx odoo-mcp` themselves.
+stdio needs no flags — clients launch `uvx bitclick-odoo-mcp` themselves.
 
 ## Multiple Odoo instances
 
@@ -45,7 +45,7 @@ shows what is available.
   "mcpServers": {
     "odoo": {
       "command": "uvx",
-      "args": ["odoo-mcp"],
+      "args": ["bitclick-odoo-mcp"],
       "env": {
         "ODOO_URL": "https://mycompany.odoo.com",
         "ODOO_DB": "mycompany",
@@ -64,7 +64,7 @@ shows what is available.
 ```toml
 [mcp_servers.odoo]
 command = "uvx"
-args = ["odoo-mcp"]
+args = ["bitclick-odoo-mcp"]
 
 [mcp_servers.odoo.env]
 ODOO_URL = "https://mycompany.odoo.com"

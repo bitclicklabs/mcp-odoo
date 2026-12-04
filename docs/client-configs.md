@@ -11,7 +11,7 @@ Odoo MCP is most predictable over `stdio`. Use Streamable HTTP only when your cl
   "mcpServers": {
     "odoo": {
       "command": "uvx",
-      "args": ["odoo-mcp"],
+      "args": ["bitclick-odoo-mcp"],
       "env": {
         "ODOO_URL": "https://your-odoo-instance.com",
         "ODOO_DB": "your-database",
@@ -150,7 +150,7 @@ Cursor reads MCP configuration from `~/.cursor/mcp.json` (global) or `.cursor/mc
   "mcpServers": {
     "odoo": {
       "command": "uvx",
-      "args": ["odoo-mcp"],
+      "args": ["bitclick-odoo-mcp"],
       "env": {
         "ODOO_URL": "https://your-odoo-instance.com",
         "ODOO_DB": "your-database",
@@ -172,7 +172,7 @@ Windsurf reads MCP configuration from `~/.codeium/windsurf/mcp_config.json`.
   "mcpServers": {
     "odoo": {
       "command": "uvx",
-      "args": ["odoo-mcp"],
+      "args": ["bitclick-odoo-mcp"],
       "env": {
         "ODOO_URL": "https://your-odoo-instance.com",
         "ODOO_DB": "your-database",
@@ -195,7 +195,7 @@ For workspaces that prefer a `.vscode/mcp.json` file:
   "mcpServers": {
     "odoo": {
       "command": "uvx",
-      "args": ["odoo-mcp"],
+      "args": ["bitclick-odoo-mcp"],
       "env": {
         "ODOO_URL": "https://your-odoo-instance.com",
         "ODOO_DB": "your-database",
@@ -217,7 +217,7 @@ Zed (via the assistant context_servers feature) reads MCP servers from `settings
     "odoo": {
       "command": {
         "path": "uvx",
-        "args": ["odoo-mcp"],
+        "args": ["bitclick-odoo-mcp"],
         "env": {
           "ODOO_URL": "https://your-odoo-instance.com",
           "ODOO_DB": "your-database",
@@ -240,7 +240,7 @@ Continue (`~/.continue/config.json`) supports MCP servers under the `mcpServers`
     {
       "name": "odoo",
       "command": "uvx",
-      "args": ["odoo-mcp"],
+      "args": ["bitclick-odoo-mcp"],
       "env": {
         "ODOO_URL": "https://your-odoo-instance.com",
         "ODOO_DB": "your-database",
@@ -261,7 +261,7 @@ Cline reads MCP servers from its settings UI; the JSON shape mirrors Claude Desk
   "mcpServers": {
     "odoo": {
       "command": "uvx",
-      "args": ["odoo-mcp"],
+      "args": ["bitclick-odoo-mcp"],
       "env": {
         "ODOO_URL": "https://your-odoo-instance.com",
         "ODOO_DB": "your-database",

@@ -111,7 +111,7 @@ def write_config(details: dict[str, Any], path: Path) -> Path:
 def client_snippets(config_path: Path) -> str:
     """Ready-to-paste client configuration snippets."""
     env_json = json.dumps(
-        {"command": "uvx", "args": ["odoo-mcp"],
+        {"command": "uvx", "args": ["bitclick-odoo-mcp"],
          "env": {"ODOO_CONFIG_FILE": str(config_path)}},
         indent=2,
     )
@@ -120,7 +120,7 @@ def client_snippets(config_path: Path) -> str:
 Add the server to your client:
 
 Claude Code:
-  claude mcp add odoo --env ODOO_CONFIG_FILE={config_path} -- uvx odoo-mcp
+  claude mcp add odoo --env ODOO_CONFIG_FILE={config_path} -- uvx bitclick-odoo-mcp
 
 Cursor / Claude Desktop (mcp.json / claude_desktop_config.json):
   {{

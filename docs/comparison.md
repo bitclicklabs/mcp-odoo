@@ -10,7 +10,7 @@ project's repository for current details.
 
 | Project | Install | Odoo-side setup | License |
 | --- | --- | --- | --- |
-| odoo-mcp (this project) | `uvx odoo-mcp --setup` | **None** — existing credentials only | MIT |
+| odoo-mcp (this project) | `uvx bitclick-odoo-mcp --setup` | **None** — existing credentials only | MIT |
 | [mcp-server-odoo](https://github.com/ivnvxd/mcp-server-odoo) (ivnvxd) | `uvx mcp-server-odoo` | None in YOLO mode; optional Odoo module for permission tiers | MPL-2.0 |
 | [MuK MCP Server](https://apps.odoo.com) (MuK IT) | Odoo App Store module | Install module + configure (admin access required) | Proprietary |
 | [odoo-claude-mcp](https://github.com/rosenvladimirov/odoo-claude-mcp) | Self-hosted | Module + infrastructure | AGPL-3.0 |

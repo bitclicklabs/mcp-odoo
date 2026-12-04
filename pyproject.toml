@@ -3,9 +3,9 @@ requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "odoo-mcp"
+name = "bitclick-odoo-mcp"
 version = "1.6.0"
-description = "Odoo MCP for AI agents — 41 tools, gated writes, multi-instance"
+description = "Odoo MCP for AI agents — gated writes, field ACL, multi-company, multi-instance (Bitclick community edition of odoo-mcp)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -19,6 +19,9 @@ classifiers = [
 keywords = ["odoo", "mcp", "server", "model-context-protocol", "chatgpt", "claude"]
 authors = [
     {name = "Lê Anh Tuấn", email = "justin.le.1105@gmail.com"}
+]
+maintainers = [
+    {name = "Bitclick Solutions"}
 ]
 dependencies = [
     "mcp>=2,<3",
@@ -36,7 +39,14 @@ dev = [
     "twine",
 ]
 
+[project.urls]
+Homepage = "https://github.com/bitclicklabs/mcp-odoo"
+Repository = "https://github.com/bitclicklabs/mcp-odoo"
+Changelog = "https://github.com/bitclicklabs/mcp-odoo/blob/main/CHANGELOG.md"
+Issues = "https://github.com/bitclicklabs/mcp-odoo/issues"
+
 [project.scripts]
+bitclick-odoo-mcp = "odoo_mcp.__main__:main"
 odoo-mcp = "odoo_mcp.__main__:main"
 
 [tool.setuptools]

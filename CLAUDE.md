@@ -3,7 +3,7 @@
 Guidance for Claude Code (claude.ai/code) working in this repository.
 
 This is the **upstream source** for `odoo-mcp` — the Odoo MCP server published
-to PyPI as `odoo-mcp` (`uvx odoo-mcp`) and consumed by downstream projects as
+to PyPI as `bitclick-odoo-mcp` (`uvx bitclick-odoo-mcp`) and consumed by downstream projects as
 their `odoo` MCP server.
 
 **This repo is the canonical place to fix odoo-mcp.** Any bug or enhancement

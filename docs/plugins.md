@@ -56,7 +56,7 @@ upstream releases.
 
    ```bash
    pip install my-plugin
-   ODOO_MCP_PLUGINS=my_plugin uvx odoo-mcp
+   ODOO_MCP_PLUGINS=my_plugin uvx bitclick-odoo-mcp
    ```
 
 A complete runnable example lives in

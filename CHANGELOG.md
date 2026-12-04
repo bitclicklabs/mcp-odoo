@@ -6,6 +6,13 @@ All notable changes to this project will be documented in this file.
 
 ## [1.6.0] - 2026-12-02
 
+### Changed
+
+- Published on PyPI as `bitclick-odoo-mcp` (the `odoo-mcp` name belongs to the original
+  project). Run it with `uvx bitclick-odoo-mcp`; the `odoo-mcp` command and the `odoo_mcp`
+  module keep their names, so existing configs that call `odoo-mcp` after a `pip install`
+  still work. There is no public 1.5.0: this edition goes from 1.4.3 to 1.5.1.
+
 ### Added
 
 - Per-request company: a client sends `_meta["odoo-mcp/company_ids"]` (res.company ids,

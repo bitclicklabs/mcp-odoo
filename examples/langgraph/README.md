@@ -32,7 +32,7 @@ Replace the server entry with:
 "odoo": {
     "transport": "stdio",
     "command": "uvx",
-    "args": ["odoo-mcp"],
+    "args": ["bitclick-odoo-mcp"],
     "env": {
         "ODOO_URL": "...", "ODOO_DB": "...",
         "ODOO_USERNAME": "...", "ODOO_PASSWORD": "...",

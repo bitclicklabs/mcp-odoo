@@ -17,7 +17,7 @@
     "entry_point": "",
     "mcp_config": {
       "command": "uvx",
-      "args": ["odoo-mcp==__VERSION__"],
+      "args": ["bitclick-odoo-mcp==__VERSION__"],
       "env": {
         "ODOO_URL": "${user_config.odoo_url}",
         "ODOO_DB": "${user_config.odoo_db}",

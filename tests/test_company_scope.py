@@ -25,7 +25,6 @@ def _client(monkeypatch, scope, company=(1, "Main Co")):
     client = oc.OdooClient.__new__(oc.OdooClient)
     client.lang = None
     client.uid = None
-    client.privacy = None
     client.company_scope = scope
     client._default_company_ids = None
     return client, calls

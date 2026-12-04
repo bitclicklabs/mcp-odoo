@@ -255,7 +255,7 @@ After each listing goes live:
 curl -s "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.<your-github-user>/mcp-odoo" | jq .
 
 # PyPI package health
-uvx odoo-mcp --health
+uvx bitclick-odoo-mcp --health
 
 # Docker image (after Docker MCP Catalog merge)
 docker pull mcp/odoo-mcp && docker run --rm mcp/odoo-mcp --health

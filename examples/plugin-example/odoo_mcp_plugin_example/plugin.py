@@ -2,7 +2,7 @@
 
 Install this package next to odoo-mcp, then opt in:
 
-    ODOO_MCP_PLUGINS=example uvx odoo-mcp
+    ODOO_MCP_PLUGINS=example uvx bitclick-odoo-mcp
 
 The ``register`` entry point receives the stable plugin API
 (``odoo_mcp.plugin_api``). Follow the same rules as builtin tools: bounded

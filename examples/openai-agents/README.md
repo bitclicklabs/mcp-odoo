@@ -30,7 +30,7 @@ for `sale.order`.
 - Running **multiple** MCP servers on one agent? Set
   `include_server_in_tool_names=True` to avoid tool-name collisions.
 - stdio variant: replace `MCPServerStreamableHttp` with `MCPServerStdio`
-  and `params={"command": "uvx", "args": ["odoo-mcp"], "env": {...}}`.
+  and `params={"command": "uvx", "args": ["bitclick-odoo-mcp"], "env": {...}}`.
 - Multi-instance odoo-mcp: the agent passes `instance="name"` in tool
   arguments — just say which instance you mean in the prompt.
 

@@ -31,4 +31,4 @@ ENV PYTHONUNBUFFERED=1
 EXPOSE 8000
 
 # Run through the public package entry point.
-ENTRYPOINT ["odoo-mcp"]
+ENTRYPOINT ["bitclick-odoo-mcp"]

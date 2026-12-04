@@ -104,7 +104,7 @@ With `res.partner.credit_limit` denied for `default`:
 
 ```bash
 # credit_limit is absent and reported as redacted
-uvx odoo-mcp --health   # runtime.field_acl.active == true
+uvx bitclick-odoo-mcp --health   # runtime.field_acl.active == true
 ```
 
 Then via your agent: `read_record` on a partner returns no `credit_limit`
