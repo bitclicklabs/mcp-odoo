@@ -582,6 +582,10 @@ XML-RPC remains the default transport for broad compatibility. Odoo 19 supports 
 | [docs/client-configs.md](./docs/client-configs.md) | Claude Desktop, Docker, Streamable HTTP setups |
 | [docs/testing.md](./docs/testing.md) | Local gates and the Docker Compose smoke harness |
 
+## Used by
+
+- [Fiscalidad española para Odoo](https://github.com/bitclick-solution/fiscal-odoo): a Claude Code plugin that uses this server to record invoices with the Spanish localization (`l10n_es`) and reconcile tax forms 303, 111 and 349. MIT licensed.
+
 ## Contributing
 
 Issues, pull requests, and compatibility reports are welcome. Start with [CONTRIBUTING.md](./CONTRIBUTING.md), include your Odoo version, transport, client type, and the verification you ran.
