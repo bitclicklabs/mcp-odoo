@@ -7,6 +7,14 @@ Odoo version and transport they affect.
 
 <!-- Describe the user-facing behavior change in 1-3 lines. -->
 
+## Ported from
+
+<!--
+Ported work only: link the original PR, issue, or commit, and name the original author.
+Keep them as commit author or Co-authored-by. See "Port work from another fork" in CONTRIBUTING.md.
+Delete this section otherwise.
+-->
+
 ## Coverage
 
 - Odoo versions tested: <!-- e.g. 17.0, 18.0, 19.0 -->

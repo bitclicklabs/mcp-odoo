@@ -1,6 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
+    url: https://github.com/bitclicklabs/mcp-odoo/security/advisories/new
     about: Report a vulnerability privately to the maintainers. Do not open a public issue.
-  - name: Support and usage questions
-    about: How to ask a usable question (versions, transports, sanitized logs).
+  - name: Questions and ideas
+    url: https://github.com/bitclicklabs/mcp-odoo/discussions
+    about: Ask usage questions in Discussions. Include versions and transports, and sanitize logs.
