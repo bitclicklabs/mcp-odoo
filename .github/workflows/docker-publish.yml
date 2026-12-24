@@ -21,6 +21,12 @@ env:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    # Publishing waits for a maintainer's approval, like the pypi environment in
+    # publish.yml. The ghcr environment must list required reviewers in
+    # Settings > Environments; GitHub creates it without protection otherwise.
+    environment:
+      name: ghcr
+      url: https://github.com/${{ github.repository }}/pkgs/container/${{ github.event.repository.name }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5

@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Publishing the Docker image to GHCR now waits for a maintainer's approval in the `ghcr`
+  environment, like PyPI publishing in the `pypi` environment.
+- `CONTRIBUTING.md` explains how to port work from other forks with credit to the original
+  author, and `SECURITY.md` points to GitHub private vulnerability reporting.
+- New `CODEOWNERS` file and a **Port from another fork** issue template. The issue
+  template links now point to private vulnerability reporting and Discussions.
+
 ## [1.6.0] - 2026-12-02
 
 ### Changed
